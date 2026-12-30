@@ -12,7 +12,8 @@ a = p.parse_args(); Path(a.outdir).mkdir(exist_ok=True)
 d = pd.read_csv(a.edges, sep="\t")
 d.columns = [c.lstrip("#") for c in d.columns]
 n1, n2 = ("node1", "node2") if "node1" in d.columns else (d.columns[0], d.columns[1])
-d = d.drop_duplicates([n1, n2]); d.to_csv(f"{a.outdir}/ppi_edges.csv", index=False)
+# STRING lists each pair in both directions (A-B and B-A); keep one row per pair
+d = d[~pd.Series([tuple(sorted(x)) for x in zip(d[n1], d[n2])], index=d.index).duplicated()]; d.to_csv(f"{a.outdir}/ppi_edges.csv", index=False)
 
 G = nx.Graph()
 for _, e in d.iterrows(): G.add_edge(e[n1], e[n2])
